@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04102a" />
+<link rel="icon" href="data:," />
+<title>为你准备了一份圣诞礼物</title>
+<meta property="og:title" content="为你准备了一份圣诞礼物" />
+<meta property="og:description" content="点开看看，有一棵圣诞树在等你" />
+<meta property="og:image" content="cover.jpg" />
+<meta name="description" content="点开看看，有一棵圣诞树在等你" />
+<meta name="description" content="点开看看，星光为你亮起。" />
+<meta property="og:title" content="为你准备了一份圣诞礼物" />
+<meta property="og:description" content="点开看看，星光为你亮起。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  html { background: #04102a; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    color: #f6ead2;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #16305e 0%, rgba(22,48,94,0) 55%),
+      radial-gradient(90% 55% at 50% 108%, #12305c 0%, rgba(18,48,92,0) 60%),
+      linear-gradient(180deg, #02081c 0%, #05122e 42%, #071a3d 74%, #04102a 100%);
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* cinematic vignette + grain */
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(115% 90% at 50% 42%, transparent 52%, rgba(1,4,14,.55) 100%);
+  }
+  .grain {
+    position: fixed; inset: -40px; pointer-events: none; z-index: 6; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+  }
+  .flash {
+    position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 56%, rgba(255,236,190,.95) 0%, rgba(245,201,110,.45) 26%, transparent 62%);
+  }
+  body.opening .flash { animation: flashGo 1.5s ease-out forwards; }
+  @keyframes flashGo { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+
+  .stage {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 30px) 24px
+             calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 26px);
+    pointer-events: none;
+  }
+
+  /* ---------- act 2 title: floats in only after the box opens ---------- */
+  .eyebrow {
+    display: flex; align-items: center; gap: 14px;
+    font-family: "Cormorant Garamond", "Noto Serif SC", serif;
+    font-size: clamp(18px, 5.2vw, 34px); font-weight: 600; letter-spacing: .33em; text-indent: .33em;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #fff3cf 0%, #f5c96e 52%, #c98d2e 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #f5c96e;
+    filter: drop-shadow(0 0 20px rgba(245, 185, 66, .38)) drop-shadow(0 2px 10px rgba(0,0,0,.55));
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity 1.8s ease, transform 1.8s ease, letter-spacing 2.2s ease;
+  }
+  body.titled .eyebrow { opacity: 1; transform: translateY(0); letter-spacing: .26em; text-indent: .26em; }
+  .eyebrow::before, .eyebrow::after {
+    content: ""; width: clamp(12px, 6vw, 52px); height: 1px; flex: none;
+    background: linear-gradient(90deg, transparent, rgba(238,205,140,.7));
+    opacity: 0; transition: opacity 1.8s ease .5s;
+  }
+  .eyebrow::after { background: linear-gradient(90deg, rgba(238,205,140,.7), transparent); }
+  body.titled .eyebrow::before, body.titled .eyebrow::after { opacity: 1; }
+
+  /* ---------- act 1 gift ---------- */
+  .gift-zone {
+    flex: 1; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: auto; cursor: pointer;
+    transition: opacity .9s ease, transform .9s ease;
+  }
+  body.opened .gift-zone { opacity: 0; transform: translateY(26px) scale(.94); pointer-events: none !important; }
+  body.opened .gift-zone * { pointer-events: none !important; }
+
+  /* the whole opening screen is the button: gift, caption and the
+     empty space around them all open the gift */
+  #giftBtn {
+    pointer-events: auto;
+    appearance: none; -webkit-appearance: none;
+    background: none; border: 0; cursor: pointer;
+    padding: 18px 26px 6px; margin: 0; color: inherit; font: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex: 1; width: 100%;
+    border-radius: 28px; min-height: 44px;
+    touch-action: manipulation;
+  }
+  #giftBtn:focus-visible { outline: 1px solid rgba(245,201,110,.8); outline-offset: -6px; }
+
+  .gift-wrap, .rays, .halo, .ring, .gift-float, .gift-caption { display: block; }
+  .gift-wrap {
+    position: relative; width: min(58vw, 236px);
+    height: min(54.6vw, 222px); /* fallback where aspect-ratio is unsupported (older WeChat WebViews) */
+    aspect-ratio: 240 / 226;
+  }
+  .rays {
+    position: absolute; inset: -46% -46%;
+    background: repeating-conic-gradient(from 0deg,
+      rgba(245,201,110,.16) 0deg 5deg, transparent 5deg 17deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+            mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+    animation: spin 46s linear infinite;
+  }
+  .halo {
+    position: absolute; inset: 6% 2%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,214,130,.34) 0%, rgba(245,185,66,.13) 42%, transparent 68%);
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+  .ring {
+    position: absolute; left: 50%; top: 56%;
+    width: 74%; aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid rgba(245,201,110,.5);
+    transform: translate(-50%,-50%) scale(.72);
+    animation: ringPulse 3.2s ease-out infinite;
+  }
+  .ring.r2 { animation-delay: 1.6s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%,100% { transform: scale(.94); opacity:.8; } 50% { transform: scale(1.06); opacity:1; } }
+  @keyframes ringPulse {
+    0% { transform: translate(-50%,-50%) scale(.66); opacity: .75; }
+    75%,100% { transform: translate(-50%,-50%) scale(1.28); opacity: 0; }
+  }
+
+  .gift-float { position: absolute; inset: 0; animation: floaty 3.6s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-7px); } }
+  .gift-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 22px 34px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(245,185,66,.28)); }
+  .lid { transform-box: fill-box; transform-origin: 50% 88%; transition: transform 1.05s cubic-bezier(.22,.9,.3,1), opacity .8s ease .25s; }
+  body.opening .lid { transform: translate(-34px,-86px) rotate(-21deg); opacity: 0; }
+  .box-body { transition: transform .9s ease, opacity .7s ease .35s; transform-box: fill-box; transform-origin: 50% 100%; }
+  body.opening .box-body { transform: translateY(10px) scale(.96); }
+  .inner-light { opacity: 0; transition: opacity .35s ease; }
+  body.opening .inner-light { opacity: 1; }
+  .twinkle-star { transform-box: fill-box; transform-origin: center; animation: tw 2.4s ease-in-out infinite; }
+  .twinkle-star.s2 { animation-delay: .8s; } .twinkle-star.s3 { animation-delay: 1.5s; }
+  @keyframes tw { 0%,100% { transform: scale(.55); opacity:.35; } 50% { transform: scale(1.15); opacity:1; } }
+
+  .gift-caption { margin-top: 30px; text-align: center; }
+  .gift-caption .line1 {
+    display: block;
+    font-size: clamp(19px, 5.4vw, 24px); font-weight: 600; letter-spacing: .14em; text-indent: .14em;
+    color: #f9efdb; text-shadow: 0 2px 24px rgba(0,0,0,.6), 0 0 26px rgba(245,185,66,.25);
+  }
+  .gift-caption .line2 {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 16px;
+    padding: 11px 24px 11px 28px; border-radius: 999px;
+    border: 1px solid rgba(238,205,140,.55);
+    background: linear-gradient(180deg, rgba(245,201,110,.16), rgba(245,201,110,.05));
+    box-shadow: 0 0 24px rgba(245,185,66,.22), inset 0 1px 0 rgba(255,240,205,.35);
+    font-size: 14px; letter-spacing: .34em; text-indent: .34em; color: #f3d894;
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+  .gift-caption .line2 .dot { width: 5px; height: 5px; border-radius: 50%; background: #f5c96e; box-shadow: 0 0 10px #f5c96e; text-indent: 0; }
+
+  /* ---------- acts 3 + 5: names, blessing, closing ----------
+     One bottom column, each line arriving in its own beat. */
+  .reveal {
+    position: absolute; left: 16px; right: 16px;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 22px);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .ch {
+    display: inline-block;
+    opacity: 0; transform: translateY(16px);
+    filter: blur(7px);
+    transition: opacity 1s ease, transform 1.1s cubic-bezier(.2,.8,.25,1), filter 1s ease;
+    transition-delay: var(--d, 0s);
+  }
+  .names {
+    font-size: clamp(27px, 7.6vw, 38px); font-weight: 700;
+    letter-spacing: .16em; color: #fdf6e3;
+    text-shadow: 0 0 30px rgba(245,185,66,.45), 0 3px 18px rgba(0,0,0,.65);
+  }
+  .names .ch { margin: 0 .08em; }
+  .names .heart {
+    color: #ff8a7a; font-size: .72em; vertical-align: .08em;
+    text-shadow: 0 0 18px rgba(255,110,90,.8);
+    transform: translateY(16px) scale(.4);
+  }
+  body.names .names .ch { opacity: 1; transform: translateY(0); filter: blur(0); }
+  body.names .names .heart {
+    transform: translateY(0) scale(1);
+    transition: opacity .8s ease, filter .8s ease,
+                transform .9s cubic-bezier(.2,1.6,.35,1);
+    transition-delay: var(--d, 0s);
+    animation: heartbeat 2.6s ease-in-out 2.2s infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.22); }
+    24% { transform: scale(1); }
+    36% { transform: scale(1.14); }
+    48% { transform: scale(1); }
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 15px auto 13px;
+    opacity: 0; transform: scaleX(.4);
+    transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.2,.8,.25,1);
+  }
+  body.names .divider { opacity: 1; transform: scaleX(1); transition-delay: .85s; }
+  .divider::before, .divider::after {
+    content: ""; width: 62px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(238,205,140,.75));
+  }
+  .divider::after { background: linear-gradient(90deg, rgba(238,205,140,.75), transparent); }
+  .divider i { width: 6px; height: 6px; background: #f5c96e; transform: rotate(45deg); box-shadow: 0 0 12px rgba(245,201,110,.9); }
+
+  .blessing {
+    font-size: clamp(15px, 4.3vw, 18px); letter-spacing: .20em;
+    color: rgba(246,234,210,.94); text-shadow: 0 2px 16px rgba(0,0,0,.7);
+  }
+  .blessing .ch { margin: 0 .02em; }
+  body.blessed .blessing .ch { opacity: 1; transform: translateY(0); filter: blur(0); }
+  .blessing .en {
+    display: block; margin-top: 11px;
+    font-family: "Cormorant Garamond", serif; font-size: clamp(10px, 3vw, 13px); font-weight: 500;
+    letter-spacing: .30em; text-indent: .30em; color: rgba(238,205,140,.66); white-space: nowrap;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  body.blessed .blessing .en { opacity: 1; transform: translateY(0); transition-delay: 1.15s; }
+
+  .finale {
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 46px; /* reserve the closing line space so nothing jumps */
+  }
+  .closing {
+    margin-top: 20px;
+    font-size: clamp(13.5px, 3.9vw, 15.5px); letter-spacing: .26em; text-indent: .26em;
+    color: rgba(243,216,148,.92); text-shadow: 0 2px 18px rgba(0,0,0,.75), 0 0 22px rgba(245,185,66,.30);
+    opacity: 0; transform: translateY(12px); filter: blur(5px);
+    transition: opacity 1.6s ease, transform 1.6s ease, filter 1.6s ease;
+  }
+  body.closed .closing { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+
+  /* ---------- act 4 couple photo frame ---------- */
+  .photo-frame {
+    position: fixed; z-index: 11; left: 50%; top: 47.5%;
+    width: min(44vw, 192px);
+    transform: translate(-50%, -40%) scale(.80) rotate(-2deg);
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+    will-change: transform, opacity;
+  }
+  /* JS flies the card in along the spiral light trail; CSS fades it in and floats it once settled */
+  body.photo .photo-frame { opacity: 1; }
+  body.photo-settled .photo-frame {
+    transform: translate(-50%, -50%) scale(1) rotate(-2deg);
+    animation: photoFloat 5.2s ease-in-out infinite;
+  }
+  @keyframes photoFloat {
+    0%,100% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+    50% { transform: translate(-50%, calc(-50% - 7px)) scale(1) rotate(-1.4deg); }
+  }
+  .photo-frame .frame-inner {
+    padding: 9px 9px 0;
+    border-radius: 6px;
+    background: linear-gradient(160deg, #f8e3ac 0%, #e9c26e 30%, #b9822e 62%, #f2d58c 100%);
+    box-shadow: 0 24px 54px rgba(0,0,0,.62), 0 0 44px rgba(245,185,66,.38),
+                inset 0 1px 0 rgba(255,248,220,.85), inset 0 -1px 0 rgba(90,58,10,.55);
+  }
+  .photo-frame .photo-slot {
+    position: relative; aspect-ratio: 4 / 4.6; overflow: hidden; border-radius: 3px;
+    background:
+      radial-gradient(90% 60% at 50% 0%, #1d3a6e 0%, rgba(29,58,110,0) 60%),
+      linear-gradient(180deg, #0a1c40 0%, #06122e 70%, #040c22 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,240,205,.22), inset 0 0 34px rgba(0,0,0,.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  .photo-frame .photo-slot svg { width: 58%; height: auto; opacity: .95; }
+  .photo-frame .photo-hint {
+    font-size: 11.5px; letter-spacing: .12em; text-indent: .12em; text-align: center; white-space: nowrap;
+    color: rgba(246,234,210,.92); text-shadow: 0 1px 10px rgba(0,0,0,.7); padding: 0 8px;
+  }
+  .photo-frame .photo-date {
+    padding: 9px 0 11px; text-align: center;
+    font-family: "Cormorant Garamond", serif; font-size: 13px; font-weight: 600;
+    letter-spacing: .34em; text-indent: .34em; color: #4a3208;
+  }
+
+  /* ---------- greeting card: rises out of the box, then becomes the meteor ---------- */
+  .greeting-card {
+    appearance: none; -webkit-appearance: none;
+    background: none; border: 0; padding: 0; margin: 0;
+    font: inherit; color: inherit;
+    position: fixed; z-index: 12; left: 50%; top: 43%;
+    width: min(74vw, 308px);
+    opacity: 0; pointer-events: none;
+    transform: translate(-50%, calc(-50% + 110px)) scale(.55) rotate(-6deg);
+    filter: blur(6px);
+    transition: opacity .6s ease,
+                transform 1.05s cubic-bezier(.2,.85,.25,1),
+                filter .8s ease;
+    will-change: transform, opacity;
+  }
+  body.card-in .greeting-card {
+    opacity: 1; filter: blur(0);
+    transform: translate(-50%, -50%) scale(1) rotate(-1.5deg);
+  }
+  body.card-ready .greeting-card { cursor: pointer; pointer-events: auto; }
+  body.card-gone .greeting-card {
+    opacity: 0; visibility: hidden;
+    transition: opacity .25s ease, visibility 0s linear .25s;
+  }
+  .greeting-card .card-inner {
+    display: block;
+    position: relative;
+    padding: 26px 24px 22px;
+    border-radius: 14px; text-align: center;
+    background: linear-gradient(165deg, #122a55 0%, #0a1c40 55%, #06122e 100%);
+    border: 1px solid rgba(238,205,140,.65);
+    box-shadow: 0 30px 70px rgba(0,0,0,.65), 0 0 54px rgba(245,185,66,.34),
+                inset 0 1px 0 rgba(255,248,220,.35);
+  }
+  .greeting-card .card-inner::before {
+    content: ""; position: absolute; inset: 7px; border-radius: 9px;
+    border: 1px solid rgba(238,205,140,.34); pointer-events: none;
+  }
+  .greeting-card .card-motif { display: block; margin: 0 auto 10px; width: 46px; height: auto; }
+  .greeting-card .card-kicker, .greeting-card .card-title, .greeting-card .card-text,
+  .greeting-card .card-names, .greeting-card .card-date { display: block; }
+  .greeting-card .card-kicker {
+    font-family: "Cormorant Garamond", serif; font-size: 12px; font-weight: 600;
+    letter-spacing: .34em; text-indent: .34em; color: rgba(243,216,148,.85);
+  }
+  .greeting-card .card-title {
+    margin-top: 10px;
+    font-size: 31px; font-weight: 700; letter-spacing: .20em; text-indent: .20em;
+    color: #fdf6e3; text-shadow: 0 0 26px rgba(245,185,66,.45);
+  }
+  .greeting-card .card-text {
+    margin-top: 11px;
+    font-size: 14.5px; letter-spacing: .15em; text-indent: .15em;
+    color: rgba(246,234,210,.94);
+  }
+  .greeting-card .card-divider {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 16px auto 13px;
+  }
+  .greeting-card .card-divider::before, .greeting-card .card-divider::after {
+    content: ""; width: 48px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(238,205,140,.75));
+  }
+  .greeting-card .card-divider::after { background: linear-gradient(90deg, rgba(238,205,140,.75), transparent); }
+  .greeting-card .card-divider i {
+    width: 6px; height: 6px; background: #f5c96e; transform: rotate(45deg);
+    box-shadow: 0 0 12px rgba(245,201,110,.9);
+  }
+  .greeting-card .card-names {
+    font-size: 15.5px; font-weight: 600; letter-spacing: .18em; text-indent: .18em;
+    color: #f3d894;
+  }
+  .greeting-card .card-names .heart { color: #ff8a7a; text-shadow: 0 0 14px rgba(255,110,90,.8); }
+  .greeting-card .card-date {
+    margin-top: 9px;
+    font-family: "Cormorant Garamond", serif; font-size: 12.5px; font-weight: 600;
+    letter-spacing: .34em; text-indent: .34em; color: rgba(238,205,140,.62);
+  }
+
+  /* ---------- music toggle, top right ---------- */
+  .music-btn {
+    position: fixed; z-index: 30;
+    top: calc(env(safe-area-inset-top, 0px) + 16px); right: 16px;
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    appearance: none; cursor: pointer; padding: 0;
+    border: 1px solid rgba(238,205,140,.42);
+    background: linear-gradient(180deg, rgba(245,201,110,.14), rgba(6,18,44,.46));
+    color: rgba(243,216,148,.95);
+    box-shadow: 0 0 22px rgba(245,185,66,.16), inset 0 1px 0 rgba(255,240,205,.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .music-btn svg { width: 22px; height: 22px; display: block; }
+  .music-btn .ic { display: none; }
+  .music-btn.is-idle .ic-idle,
+  .music-btn.is-playing .ic-playing,
+  .music-btn.is-muted .ic-muted { display: block; }
+  .music-btn.is-idle { animation: musicHint 3.2s ease-in-out infinite; }
+  @keyframes musicHint {
+    0%,100% { box-shadow: 0 0 14px rgba(245,185,66,.12), inset 0 1px 0 rgba(255,240,205,.28); }
+    50% { box-shadow: 0 0 30px rgba(245,185,66,.34), inset 0 1px 0 rgba(255,240,205,.28); }
+  }
+  .music-btn:focus-visible { outline: 1px solid rgba(245,201,110,.8); outline-offset: 4px; }
+
+  @media (max-width: 560px) {
+    /* keep the title clear of the music button in the top corner */
+    .eyebrow { font-size: clamp(15px, 4.6vw, 20px); }
+    body.titled .eyebrow { letter-spacing: .22em; text-indent: .22em; }
+    .eyebrow::before, .eyebrow::after { width: 12px; }
+  }
+  @media (min-width: 720px) {
+    .gift-wrap { width: 252px; }
+    .gift-caption .line1 { font-size: 25px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rays, .ring, .gift-float, .halo, .gift-caption .line2, .twinkle-star,
+    body.photo-settled .photo-frame, body.names .names .heart, .music-btn.is-idle { animation: none; }
+    .ch, .closing { filter: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="flash"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<main class="stage">
+  <div class="eyebrow" aria-hidden="true">MERRY CHRISTMAS</div>
+
+  <div class="gift-zone" id="giftZone">
+    <button id="giftBtn" type="button" aria-label="为你准备了一份圣诞礼物，点开看看">
+      <span class="gift-wrap" aria-hidden="true">
+        <span class="rays"></span>
+        <span class="halo"></span>
+        <span class="ring"></span>
+        <span class="ring r2"></span>
+        <span class="gift-float">
+          <svg class="gift-svg" viewBox="0 0 240 226" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="boxFront" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22355e"/><stop offset=".55" stop-color="#12234a"/><stop offset="1" stop-color="#0a1734"/>
+              </linearGradient>
+              <linearGradient id="boxSide" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#16294f"/><stop offset="1" stop-color="#08122c"/>
+              </linearGradient>
+              <linearGradient id="lidFront" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2b4270"/><stop offset="1" stop-color="#14264c"/>
+              </linearGradient>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe9b0"/><stop offset=".45" stop-color="#f5c96e"/><stop offset=".75" stop-color="#d99a35"/><stop offset="1" stop-color="#f8dc9a"/>
+              </linearGradient>
+              <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe9b0"/><stop offset=".5" stop-color="#eebd63"/><stop offset="1" stop-color="#c98d2e"/>
+              </linearGradient>
+              <radialGradient id="innerGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#fff6da"/><stop offset=".45" stop-color="#ffd97a"/><stop offset="1" stop-color="rgba(255,217,122,0)"/>
+              </radialGradient>
+            </defs>
+
+            <ellipse cx="124" cy="212" rx="82" ry="10" fill="rgba(0,0,0,.5)"/>
+            <ellipse cx="124" cy="210" rx="62" ry="7" fill="rgba(245,201,110,.16)"/>
+
+            <g class="box-body">
+              <polygon points="190,100 209,78 209,182 190,204" fill="url(#boxSide)" stroke="rgba(238,205,140,.28)"/>
+              <rect x="50" y="100" width="140" height="104" rx="5" fill="url(#boxFront)" stroke="rgba(238,205,140,.34)"/>
+              <rect x="108" y="100" width="24" height="104" fill="url(#goldV)"/>
+              <rect x="50" y="100" width="140" height="104" rx="5" fill="none" stroke="rgba(255,240,205,.10)"/>
+              <ellipse class="inner-light" cx="124" cy="98" rx="86" ry="26" fill="url(#innerGlow)"/>
+            </g>
+
+            <g class="lid">
+              <polygon points="198,80 217,56 217,86 198,110" fill="url(#boxSide)" stroke="rgba(238,205,140,.3)"/>
+              <polygon points="42,80 61,56 217,56 198,80" fill="#2e4779" stroke="rgba(238,205,140,.36)"/>
+              <polygon points="108,80 122,56 146,56 132,80" fill="url(#gold)"/>
+              <rect x="42" y="80" width="156" height="30" rx="5" fill="url(#lidFront)" stroke="rgba(238,205,140,.42)"/>
+              <rect x="108" y="80" width="24" height="30" fill="url(#goldV)"/>
+              <g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round">
+                <path d="M120 54 C 92 22, 58 26, 62 44 C 65 59, 96 60, 120 54 Z"/>
+                <path d="M122 54 C 150 22, 184 26, 180 44 C 177 59, 146 60, 122 54 Z"/>
+              </g>
+              <circle cx="121" cy="54" r="9" fill="url(#gold)" stroke="rgba(255,244,210,.7)"/>
+            </g>
+
+            <g fill="#ffe9b0">
+              <path class="twinkle-star" d="M34 66 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6 Z"/>
+              <path class="twinkle-star s2" d="M212 118 l2 5.8 5.8 2 -5.8 2 -2 5.8 -2 -5.8 -5.8 -2 5.8 -2 Z"/>
+              <path class="twinkle-star s3" d="M196 34 l1.7 4.8 4.8 1.7 -4.8 1.7 -1.7 4.8 -1.7 -4.8 -4.8 -1.7 4.8 -1.7 Z"/>
+            </g>
+          </svg>
+        </span>
+      </span>
+      <span class="gift-caption">
+        <span class="line1">为你准备了一份圣诞礼物</span>
+        <span class="line2"><span class="dot"></span>点开看看</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <div class="names" id="names" aria-label="小明 ❤ 小红"></div>
+    <div class="divider" aria-hidden="true"><i></i></div>
+    <div class="blessing">
+      <span id="blessingText" aria-label="圣诞快乐，愿所有温柔都找到你"></span>
+      <span class="en" aria-hidden="true">MAY ALL THE GENTLENESS FIND YOU</span>
+    </div>
+    <div class="finale">
+      <div class="closing" id="closing">这一整棵星光，都是为你亮的</div>
+    </div>
+  </div>
+</main>
+
+<button type="button" class="greeting-card" id="greetingCard" hidden aria-label="圣诞快乐，愿所有温柔都找到你">
+  <span class="card-inner">
+    <svg class="card-motif" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+      <path d="M32 2 L35.5 15.5 L49 19 L35.5 22.5 L32 36 L28.5 22.5 L15 19 L28.5 15.5 Z" fill="#ffe9b0"/>
+      <circle cx="32" cy="19" r="3" fill="#ffffff"/>
+      <path d="M14 40 C22 34, 42 34, 50 40" stroke="rgba(238,205,140,.7)" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="18" cy="37.5" r="2.4" fill="#ff7a68"/>
+      <circle cx="46" cy="37.5" r="2.4" fill="#ff7a68"/>
+      <circle cx="32" cy="35.5" r="2" fill="#ff8a7a"/>
+    </svg>
+    <span class="card-kicker">MERRY CHRISTMAS</span>
+    <span class="card-title">圣诞快乐</span>
+    <span class="card-text">愿所有温柔都找到你</span>
+    <span class="card-divider" aria-hidden="true"><i></i></span>
+    <span class="card-names">小明 <span class="heart">❤</span> 小红</span>
+    <span class="card-date">12 · 25</span>
+  </span>
+</button>
+
+<div class="photo-frame" id="photoFrame" role="img" aria-label="金色相框，你们两个人的合照会出现在这里">
+  <div class="frame-inner">
+    <div class="photo-slot">
+      <svg viewBox="0 0 120 92" fill="none" aria-hidden="true">
+        <g stroke="rgba(245,201,110,.9)" stroke-width="2" stroke-linecap="round">
+          <circle cx="44" cy="34" r="13"/>
+          <path d="M20 84 C22 64, 32 56, 44 56 C56 56, 66 64, 68 84"/>
+          <circle cx="79" cy="38" r="11"/>
+          <path d="M60 84 C62 67, 69 60, 79 60 C90 60, 98 67, 100 84"/>
+        </g>
+        <path d="M61.5 20 c-2.2-4.4-9.5-3.6-9.5 1.4 c0 4 5.4 6.6 9.5 10 c4.1-3.4 9.5-6 9.5-10 c0-5-7.3-5.8-9.5-1.4 Z" fill="#ff8a7a"/>
+        <g fill="#ffe9b0">
+          <circle cx="16" cy="16" r="1.6"/><circle cx="104" cy="12" r="1.4"/>
+          <circle cx="96" cy="30" r="1.2"/><circle cx="24" cy="38" r="1.2"/>
+        </g>
+      </svg>
+      <div class="photo-hint">你们的合照会出现在这里</div>
+    </div>
+    <div class="photo-date" aria-hidden="true">12 · 25</div>
+  </div>
+</div>
+
+<button id="musicBtn" class="music-btn is-idle" type="button" aria-label="播放圣诞音乐" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g class="ic ic-idle" fill="currentColor">
+      <ellipse cx="7.5" cy="17.5" rx="3.2" ry="2.5" transform="rotate(-18 7.5 17.5)"/>
+      <rect x="10.1" y="5" width="1.7" height="12.2" rx=".8"/>
+      <path d="M10.1 5c2.8.4 4.9 1.9 5.9 4.6-1.9-1.7-3.8-2.5-5.9-2.7V5Z"/>
+    </g>
+    <g class="ic ic-playing">
+      <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4Z" fill="currentColor"/>
+      <path d="M15.8 9.2a4 4 0 0 1 0 5.6M18.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <g class="ic ic-muted">
+      <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4Z" fill="currentColor" opacity=".55"/>
+      <path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </svg>
+</button>
+
+<script>
+/* Opening tap, registered before anything else can fail: anywhere on
+   the opening screen (gift, caption, empty space) opens the gift.
+   Listening on the document for click AND touchend keeps it working
+   in WeChat's built-in browser, where a tap on a decorative overlay
+   or a double-tap-zoom gesture can swallow a plain button click.
+   The main script below publishes window.__christmasOpen; if it ever
+   fails to run, this still reveals the scene instead of leaving a
+   dead gift box on screen. */
+(function () {
+  "use strict";
+  function isControl(node) {
+    while (node && node !== document) {
+      if (node.id === "musicBtn") return true;
+      node = node.parentNode;
+    }
+    return false;
+  }
+  function tryOpen(e) {
+    if (document.body.classList.contains("opening")) return;
+    if (e && isControl(e.target)) return;
+    var attempts = 0;
+    (function fire() {
+      if (typeof window.__christmasOpen === "function") { window.__christmasOpen(); return; }
+      if (++attempts < 12) { setTimeout(fire, 100); return; }
+      var giftBtn = document.getElementById("giftBtn");
+      if (giftBtn) giftBtn.hidden = true;
+      document.body.classList.add("opening", "opened", "titled", "names",
+        "blessed", "photo", "photo-settled", "closed");
+    })();
+  }
+  document.addEventListener("click", tryOpen, false);
+  document.addEventListener("touchend", function (e) {
+    if (document.body.classList.contains("opening")) return;
+    if (isControl(e.target)) return;
+    if (e.cancelable) e.preventDefault(); /* no double-tap zoom, no delayed click */
+    tryOpen(e);
+  }, { passive: false });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var giftBtn = document.getElementById("giftBtn");
+  var musicBtn = document.getElementById("musicBtn");
+  var photoFrame = document.getElementById("photoFrame");
+  var greetingCard = document.getElementById("greetingCard");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- per-character spans for the names and blessing ---- */
+  function splitChars(el, text, step, heartAt) {
+    el.textContent = "";
+    for (var i = 0; i < text.length; i++) {
+      var s = document.createElement("span");
+      s.className = "ch" + (i === heartAt ? " heart" : "");
+      s.textContent = text[i];
+      s.setAttribute("aria-hidden", "true");
+      s.style.setProperty("--d", (i * step).toFixed(2) + "s");
+      el.appendChild(s);
+    }
+  }
+  splitChars(document.getElementById("names"), "小明❤小红", reduced ? 0.05 : 0.17, 2);
+  splitChars(document.getElementById("blessingText"), "圣诞快乐，愿所有温柔都找到你", reduced ? 0.02 : 0.075, -1);
+
+  var W = 0, H = 0, DPR = 1;
+  var state = "idle";            // idle | card | forming | formed
+  var openAt = 0;                // timestamp ms when the gift was opened
+  var meteorAt = 0;              // timestamp ms when the card was tapped
+  var rotation = 0;
+  var timers = [];
+  var giftX = 0, giftY = 0;      // where the gift sits, particles erupt from here
+  var photoFlight = null;        // the photo card riding the light trail in
+  var cardFlight = null;         // the greeting card shrinking into the meteor
+  /* publish the opener before any canvas/particle setup runs, so the
+     document-level tap listener above can always reach it */
+  window.__christmasOpen = function () { openGift(); };
+  /* two clocks: the gift click brings the card up to be read; the card
+     tap starts the meteor, and the tree forms in its wake, bottom to
+     top, at a deliberately unhurried pace */
+  var FORM_DELAY = reduced ? 0.15 : 0.55;   // after the tap, particles start gathering
+  var METEOR_DUR = 4.2;                     // dive + slow spiral up the tree
+  var STAR_AT = reduced ? 1.1 : METEOR_DUR; // meteor lands, star ignites
+
+  var stars = [], snow = [], tree = [], sparks = [], dust = [];
+  var glowSprite = document.createElement("canvas");
+  glowSprite.width = glowSprite.height = 64;
+  (function () {
+    var gc = glowSprite.getContext("2d");
+    var grad = gc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,248,226,.95)");
+    grad.addColorStop(0.12, "rgba(255,224,150,.85)");
+    grad.addColorStop(0.38, "rgba(246,182,80,.30)");
+    grad.addColorStop(1, "rgba(246,178,72,0)");
+    gc.fillStyle = grad;
+    gc.fillRect(0, 0, 64, 64);
+  })();
+  var GOLD = ["#ffd97a", "#f5c96e", "#f0b84a", "#e8a33d", "#ffe9b0", "#f7cd72"];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function treeGeom() {
+    var portrait = H >= W;
+    var top = H * (portrait ? 0.145 : 0.11);
+    var bottom = H * (portrait ? 0.655 : 0.72);
+    var maxR = Math.min(W * (portrait ? 0.43 : 0.30), (bottom - top) * 0.46);
+    return { cx: W / 2, top: top, bottom: bottom, h: bottom - top, maxR: maxR };
+  }
+  function giftCenter() {
+    /* the button now fills the screen, so erupt from the gift itself */
+    var wrap = giftBtn.querySelector(".gift-wrap");
+    var r = (wrap || giftBtn).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.55 };
+  }
+
+  function buildParticles() {
+    var area = W * H;
+    var count = reduced ? 1600 : Math.round(clamp(area / 82, 3800, 6400));
+    tree = [];
+    for (var i = 0; i < count; i++) {
+      var kind = Math.random();
+      var u = (i + Math.random()) / count;
+      var yN, rN, ang, size, color, bright;
+      if (kind < 0.16) {
+        // spiral garland — brighter, larger, wraps the tree
+        yN = Math.pow(u, 0.78);
+        ang = yN * Math.PI * 2 * 5.2 + 0.6;
+        rN = yN * rand(0.94, 1.02);
+        size = rand(1.2, 2.0); bright = rand(0.9, 1.2);
+        color = Math.random() < 0.10 ? "#ff7a68" : pick(["#ffdf9e", "#ffd97a", "#f5c96e"]);
+      } else if (kind < 0.58) {
+        // tiered cone surface
+        yN = Math.pow(u, 0.62);
+        var tier = (yN * 7) % 1;
+        rN = yN * (0.84 + 0.22 * tier) * rand(0.92, 1.03);
+        ang = rand(0, Math.PI * 2);
+        size = rand(1.1, 2.3); bright = rand(0.85, 1.25);
+        color = Math.random() < 0.035 ? "#ff7a68" : pick(GOLD);
+      } else {
+        // interior fill for depth
+        yN = Math.pow(u, 0.62);
+        rN = yN * Math.pow(Math.random(), 0.7) * 0.95;
+        ang = rand(0, Math.PI * 2);
+        size = rand(0.9, 1.8); bright = rand(0.65, 1.05);
+        color = pick(GOLD);
+      }
+      if (yN < 0.035) { rN *= 0.4; } // keep the tip tight under the star
+      tree.push({
+        yN: yN, rN: rN, ang: ang, size: size, color: color, bright: bright,
+        tw: rand(0, Math.PI * 2), twSpeed: rand(0.8, 2.6),
+        delay: (1 - yN) * (reduced ? 0.3 : 2.15) + rand(0, 0.3), // bottom first, tip last, following the meteor
+        dur: reduced ? 0.7 : rand(1.45, 1.95),
+        sx: 0, sy: 0, swirl: rand(0.6, 1.6) * (Math.random() < 0.5 ? -1 : 1),
+        burstA: rand(0, Math.PI * 2), burstD: rand(30, 190)
+      });
+    }
+    // ambient golden dust drifting around the tree once formed
+    dust = [];
+    for (var d = 0; d < 90; d++) {
+      dust.push({ x: Math.random(), y: Math.random(), r: rand(0.6, 1.8),
+                  ph: rand(0, Math.PI * 2), sp: rand(0.15, 0.5) });
+    }
+  }
+
+  function buildSky() {
+    stars = [];
+    var n = Math.round(clamp(W * H / 5200, 90, 240));
+    for (var i = 0; i < n; i++) {
+      stars.push({ x: Math.random() * W, y: Math.pow(Math.random(), 1.35) * H * 0.92,
+                   r: rand(0.4, 1.5), ph: rand(0, Math.PI * 2), sp: rand(0.4, 1.6) });
+    }
+    snow = [];
+    var m = reduced ? 60 : Math.round(clamp(W / 3.2, 110, 240));
+    for (var j = 0; j < m; j++) {
+      snow.push({ x: rand(0, W), y: rand(0, H), r: rand(0.9, 3.4),
+                  vy: rand(16, 52), sway: rand(8, 30), ph: rand(0, Math.PI * 2),
+                  sp: rand(0.4, 1.1), a: rand(0.35, 0.95) });
+    }
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildSky();
+    if (state === "idle") buildParticles();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* ---- sleigh bells: a bright Jingle Bells in the high register ----
+     The melody is the public-domain tune, played as clusters of tiny
+     sleigh-bell grains — inharmonic metallic partials, a short noise
+     "ching" on every strike, and a soft shake of bells running under
+     the tune. No bass, no pad, nothing low or sustained: every note is
+     a short, crisp ding that rings out and dies away, like bells on a
+     sleigh crossing snow. No recordings, all synthesized. */
+  var audioCtx = null, masterGain = null, musicGain = null, musicFilter = null;
+  /* Comfortable long-listening levels with real headroom: the tune sits
+     well below full scale, and a limiter on the master catches any
+     moment where several bells happen to strike together. */
+  var MASTER_LEVEL = 0.68, MUSIC_LEVEL = 0.92;
+  var musicStarted = false, musicMuted = false;
+  var barIdx = 0, nextBarAt = 0, schedTimer = null;
+  var BEAT = 0.46, LOOP_GAP = 1.15;
+  // [melody notes as midi,beats], bass root, pad chord — 16 bars, C major
+  var BARS = [
+    { n: [[76,1],[76,1],[76,2]],             r: 48, c: [60,64,67] },
+    { n: [[76,1],[76,1],[76,2]],             r: 48, c: [60,64,67] },
+    { n: [[76,1],[79,1],[72,1],[74,1]],      r: 48, c: [60,64,67] },
+    { n: [[76,4]],                           r: 48, c: [60,64,67] },
+    { n: [[77,1],[77,1],[77,1],[77,1]],      r: 53, c: [57,60,65] },
+    { n: [[77,1],[76,1],[76,1],[76,1]],      r: 48, c: [60,64,67] },
+    { n: [[76,1],[74,1],[74,1],[76,1]],      r: 43, c: [59,62,67] },
+    { n: [[74,2],[79,2]],                    r: 43, c: [59,62,67] },
+    { n: [[76,1],[76,1],[76,2]],             r: 48, c: [60,64,67] },
+    { n: [[76,1],[76,1],[76,2]],             r: 48, c: [60,64,67] },
+    { n: [[76,1],[79,1],[72,1],[74,1]],      r: 48, c: [60,64,67] },
+    { n: [[76,4]],                           r: 48, c: [60,64,67] },
+    { n: [[77,1],[77,1],[77,1],[77,1]],      r: 53, c: [57,60,65] },
+    { n: [[77,1],[76,1],[76,1],[76,1]],      r: 48, c: [60,64,67] },
+    { n: [[79,1],[79,1],[77,1],[74,1]],      r: 43, c: [59,62,67] },
+    { n: [[72,4]],                           r: 48, c: [60,64,67] }
+  ];
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = musicMuted ? 0 : MASTER_LEVEL;
+        // gentle glue compression with a limiter's ceiling: soft knee so
+        // it never pumps, fast attack so a stacked strike is caught
+        // before it can pop, slow release so the ring stays natural
+        var limiter = audioCtx.createDynamicsCompressor();
+        limiter.threshold.value = -20;
+        limiter.knee.value = 20;
+        limiter.ratio.value = 8;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.25;
+        masterGain.connect(limiter);
+        limiter.connect(audioCtx.destination);
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0;
+        musicGain.connect(masterGain);
+        // just a breath of echo — kept short and dry so every ding stays crisp
+        var delay = audioCtx.createDelay(1); delay.delayTime.value = 0.23;
+        var fb = audioCtx.createGain(); fb.gain.value = 0.06;
+        var wet = audioCtx.createGain(); wet.gain.value = 0.035;
+        var fbTone = audioCtx.createBiquadFilter();
+        fbTone.type = "lowpass"; fbTone.frequency.value = 5200; fbTone.Q.value = 0.4;
+        musicGain.connect(delay); delay.connect(fbTone); fbTone.connect(fb); fb.connect(delay);
+        delay.connect(wet); wet.connect(masterGain);
+        // strip everything low out of the music and lift the bell sparkle:
+        // a high-pass so no low rumble can creep in, a gentle high shelf
+        // so the metallic partials ring bright instead of muffled
+        musicFilter = audioCtx.createBiquadFilter();
+        musicFilter.type = "highpass"; musicFilter.frequency.value = 320; musicFilter.Q.value = 0.5;
+        // a modest shelf keeps the bells crisp and clear; the old +5 dB
+        // lift pushed the metallic partials into harshness on phone
+        // speakers. A soft low-pass above the sparkle trims the fizzy
+        // top octave that reads as harshness without dulling the ding.
+        var shelf = audioCtx.createBiquadFilter();
+        shelf.type = "highshelf"; shelf.frequency.value = 6000; shelf.gain.value = 2.5;
+        var soften = audioCtx.createBiquadFilter();
+        soften.type = "lowpass"; soften.frequency.value = 14500; soften.Q.value = 0.4;
+        musicFilter.connect(shelf); shelf.connect(soften); soften.connect(musicGain);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) { /* silent is fine */ }
+  }
+
+  /* One smoothed strike envelope for every bell-like sound. The attack
+     eases in over ~9 ms in two steps instead of jumping in 2 ms — that
+     near-vertical edge is what the ear hears as a click or a pop — and
+     the decay falls in two stages, like a real bell: a quick settle,
+     then a long quiet ring, never an abrupt cut to silence. */
+  function strikeEnvelope(param, t, peak, decay, attack) {
+    var a = Math.min(attack || 0.009, decay * 0.25);
+    var mid = Math.min(peak * 0.5, Math.max(peak * 0.16, 0.00012));
+    param.setValueAtTime(0, t);
+    param.linearRampToValueAtTime(peak * 0.38, t + a * 0.45);
+    param.linearRampToValueAtTime(peak, t + a);
+    param.exponentialRampToValueAtTime(mid, t + a + decay * 0.38);
+    param.exponentialRampToValueAtTime(0.0001, t + decay);
+  }
+
+  function bell(freq, when, gain) {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime + when;
+    // real small bells are inharmonic: bright metallic partials that
+    // die away fast, highest first — never a sustained electronic tone
+    // crisper recipe: a touch more of the 2.74x metallic partial that
+    // gives a small bell its clear "ding", less of the ultra-high
+    // partials that only add harshness on small speakers
+    [[1, 1, 1.05], [2.74, 0.55, 0.58], [5.43, 0.22, 0.3], [8.9, 0.06, 0.14]]
+    .forEach(function (part) {
+      if (freq * part[0] > 15000) return;
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq * part[0];
+      strikeEnvelope(g.gain, t, gain * part[1], part[2], 0.009);
+      o.connect(g); g.connect(masterGain || audioCtx.destination);
+      o.start(t); o.stop(t + part[2] + 0.05);
+    });
+  }
+  function safeBell(freq, gain) {
+    try { if (audioCtx) bell(freq, 0, gain); } catch (err) {}
+  }
+
+  /* The one sound of the click: lid pop, a crisp ribbon rustle, a single
+     clear bell. Nothing else plays over it — the music waits its turn. */
+  function boxOpenSound() {
+    if (!audioCtx || !masterGain) return;
+    try {
+      var t = audioCtx.currentTime;
+      // lid pop — a soft wooden thunk, pitch dropping away
+      var pop = audioCtx.createOscillator(), popGain = audioCtx.createGain();
+      pop.type = "sine";
+      pop.frequency.setValueAtTime(480, t);
+      pop.frequency.exponentialRampToValueAtTime(150, t + 0.14);
+      popGain.gain.setValueAtTime(0, t);
+      popGain.gain.linearRampToValueAtTime(0.085, t + 0.014);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      pop.connect(popGain); popGain.connect(masterGain);
+      pop.start(t); pop.stop(t + 0.26);
+      // ribbon and paper rustle — short, bright, high-passed noise
+      var len = Math.round(audioCtx.sampleRate * 0.25);
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = buf.getChannelData(0);
+      // windowed noise: fades in from true silence instead of starting
+      // mid-waveform, which is itself a click
+      for (var i = 0; i < len; i++) {
+        var w = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * Math.pow(w, 0.7)) * (1 - w * 0.4);
+      }
+      var noise = audioCtx.createBufferSource(); noise.buffer = buf;
+      var hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 2400; hp.Q.value = 0.7;
+      var noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0, t);
+      noiseGain.gain.linearRampToValueAtTime(0.032, t + 0.045);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      noise.connect(hp); hp.connect(noiseGain); noiseGain.connect(masterGain);
+      noise.start(t + 0.02);
+      // one clear bell as the lid lifts, then silence
+      bell(1567.98, 0.16, 0.036);
+    } catch (e) {}
+  }
+
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  /* One tiny sleigh bell: inharmonic metallic partials, a softened
+     ~8 ms attack (still crisp, no click), short bright ring. Slight
+     detune and stereo placement per grain so a cluster of them
+     shimmers instead of beeping in unison. */
+  function jingleGrain(freq, t, peak, pan, ring) {
+    var out = musicFilter;
+    if (audioCtx.createStereoPanner) {
+      var panner = audioCtx.createStereoPanner();
+      panner.pan.value = pan || 0;
+      panner.connect(musicFilter);
+      out = panner;
+    }
+    [[1, 1, 1], [2.74, 0.55, 0.55], [5.43, 0.22, 0.3], [8.9, 0.06, 0.14]]
+    .forEach(function (part) {
+      if (freq * part[0] > 15000) return; // keep partials below aliasing range
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq * part[0];
+      var decay = ring * part[2];
+      strikeEnvelope(g.gain, t, peak * part[1], decay, 0.008);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + decay + 0.05);
+    });
+  }
+
+  /* The metallic "ching" of the strike itself — a few dozen milliseconds
+     of bright band-passed noise, the part that makes it read as a real
+     bell in the hand rather than a synthesized tone. */
+  var noiseBuf = null;
+  function ching(t, peak, pan) {
+    if (!noiseBuf) {
+      var len = Math.round(audioCtx.sampleRate * 0.09);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = noiseBuf.getChannelData(0);
+      // raised-cosine window baked into the buffer, so the noise itself
+      // starts and ends at silence — no waveform-edge click on strikes
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+      }
+    }
+    var src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+    var bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = 7200 + Math.random() * 1800; bp.Q.value = 0.65;
+    var g = audioCtx.createGain();
+    strikeEnvelope(g.gain, t, peak, 0.09, 0.01);
+    src.connect(bp); bp.connect(g);
+    if (audioCtx.createStereoPanner) {
+      var panner = audioCtx.createStereoPanner();
+      panner.pan.value = pan || 0;
+      g.connect(panner); panner.connect(musicFilter);
+    } else {
+      g.connect(musicFilter);
+    }
+    src.start(t); src.stop(t + 0.1);
+  }
+
+  function musicNote(midi, t, beats) {
+    // each melody note is a little cluster of bells struck a few
+    // milliseconds apart, the way a bunch of sleigh bells answers a shake
+    var freq = midiHz(midi);
+    var peak = beats >= 2 ? 0.024 : 0.027;
+    // staggered a little wider and weighted toward the first bell, so
+    // the cluster shimmers without its peaks landing on the same sample
+    jingleGrain(freq, t, peak, -0.16, 1.05);
+    jingleGrain(freq * 1.006, t + 0.022, peak * 0.42, 0.22, 0.85);
+    jingleGrain(freq * 0.994, t + 0.048, peak * 0.24, -0.04, 0.7);
+    ching(t, 0.0065, 0.05);
+    // a held note never sustains like a ringtone: the bells just ring
+    // again, softer each beat — ding … ding … ding
+    for (var k = 1; k < beats; k++) {
+      var rt = t + k * BEAT, rp = peak * Math.pow(0.52, k);
+      jingleGrain(freq, rt, rp, k % 2 ? 0.18 : -0.14, 0.9);
+      jingleGrain(freq * 1.006, rt + 0.024, rp * 0.42, -0.2, 0.7);
+      ching(rt, 0.0038 * Math.pow(0.6, k - 1), -0.05);
+    }
+  }
+
+  /* The sleigh itself: a soft, continuous shake of tiny bells on every
+     eighth note under the tune — 叮叮当、叮叮当 — accents on the beat,
+     barely-there ticks between, so it sparkles without ever shouting. */
+  function sleighShake(t, accent, step) {
+    var pan = (step % 4 - 1.5) * 0.22;
+    ching(t, accent ? 0.0048 : 0.0028, pan);
+    jingleGrain(accent ? 6600 : 7600, t + 0.008, accent ? 0.0034 : 0.002, -pan, 0.22);
+    if (accent) ching(t + 0.045, 0.0022, -pan);
+  }
+
+  function scheduleBar(bar, t) {
+    var beat = 0;
+    bar.n.forEach(function (note) {
+      musicNote(note[0] + 12, t + beat * BEAT, note[1]); // melody up an octave, bell-bright
+      beat += note[1];
+    });
+    // harmony as a few soft high bells arpeggiated on beats 1 and 3 —
+    // warmth without any low end dragging the tune down
+    bar.c.forEach(function (m, i) {
+      jingleGrain(midiHz(m + 12), t + i * 0.07, 0.0072, -0.3 + i * 0.3, 0.95);
+      jingleGrain(midiHz(m + 12), t + 2 * BEAT + i * 0.07, 0.005, 0.3 - i * 0.3, 0.85);
+    });
+    for (var step = 0; step < 8; step++) {
+      sleighShake(t + step * BEAT / 2, step % 2 === 0, step);
+    }
+  }
+  function scheduleAhead() {
+    if (!audioCtx) return;
+    try {
+      var barDur = 4 * BEAT;
+      // if the tab slept, skip missed bars instead of bursting them all at once
+      while (nextBarAt < audioCtx.currentTime - 0.15) {
+        nextBarAt += barDur;
+        barIdx = (barIdx + 1) % BARS.length;
+        if (barIdx === 0) nextBarAt += LOOP_GAP;
+      }
+      while (nextBarAt < audioCtx.currentTime + 0.9) {
+        scheduleBar(BARS[barIdx], nextBarAt);
+        nextBarAt += barDur;
+        barIdx++;
+        if (barIdx >= BARS.length) { barIdx = 0; nextBarAt += LOOP_GAP; }
+      }
+    } catch (e) {}
+  }
+  function updateMusicBtn() {
+    var cls = !musicStarted ? "is-idle" : (musicMuted ? "is-muted" : "is-playing");
+    musicBtn.className = "music-btn " + cls;
+    musicBtn.setAttribute("aria-label",
+      !musicStarted ? "播放圣诞音乐" : (musicMuted ? "播放音乐" : "静音"));
+    musicBtn.setAttribute("aria-pressed", musicStarted && !musicMuted ? "true" : "false");
+  }
+  function startMusic(fadeSec) {
+    if (musicStarted) return;
+    ensureAudio();
+    if (!audioCtx || !musicGain) return;
+    musicStarted = true;
+    barIdx = 0;
+    nextBarAt = audioCtx.currentTime + 0.1;
+    musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    musicGain.gain.setValueAtTime(0, audioCtx.currentTime);
+    musicGain.gain.linearRampToValueAtTime(MUSIC_LEVEL, audioCtx.currentTime + (fadeSec || 0.9));
+    scheduleAhead();
+    schedTimer = setInterval(scheduleAhead, 180);
+    updateMusicBtn();
+  }
+  /* If the music was already previewing, step it aside for the box sound,
+     hold a beat of quiet, then let it swell back in under the card. */
+  function duckMusicForOpening() {
+    if (!audioCtx || !musicGain) return;
+    var now = audioCtx.currentTime;
+    var pause = reduced ? 0.65 : 1.15, fade = reduced ? 1.4 : 2.8;
+    musicGain.gain.cancelScheduledValues(now);
+    musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+    musicGain.gain.linearRampToValueAtTime(0, now + 0.18);
+    musicGain.gain.setValueAtTime(0, now + pause);
+    musicGain.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + pause + fade);
+  }
+  function toggleMusic() {
+    ensureAudio();
+    if (!musicStarted) { startMusic(); return; }
+    musicMuted = !musicMuted;
+    if (audioCtx && masterGain) {
+      var now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(musicMuted ? 0 : MASTER_LEVEL, now + 0.3);
+    }
+    updateMusicBtn();
+  }
+  musicBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMusic(); });
+
+  /* ---- the acts, two taps, sounds never stacked ----
+     Tap one (the gift): box sound alone -> the greeting card rises and
+     STAYS, blessing readable, music fading in underneath. Nothing
+     on the card says what happens next — the surprise stays a surprise.
+     Tap two (the card): the card becomes a meteor, dives to the foot
+     of the tree and spirals slowly up; the tree forms in its wake,
+     bottom to top; the star ignites where it lands; names and blessing
+     arrive; only then does the photo slowly unfold on the tree. */
+  function openGift() {
+    if (state !== "idle") return;
+    state = "card";
+    openAt = performance.now();
+    var c = giftCenter();
+    giftX = c.x; giftY = c.y;
+    tree.forEach(function (p) {
+      p.sx = c.x + Math.cos(p.burstA) * p.burstD * 0.25;
+      p.sy = c.y + Math.sin(p.burstA) * p.burstD * 0.16 - 10;
+    });
+    document.body.classList.add("opening");
+    ensureAudio();
+    // the click belongs to the box alone; music already previewing steps aside
+    boxOpenSound();
+    if (musicStarted && !musicMuted) duckMusicForOpening();
+
+    // the greeting card floats up out of the opened box and waits to be read
+    later(reduced ? 150 : 300, function () {
+      greetingCard.hidden = false;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { document.body.classList.add("card-in"); });
+      });
+    });
+    later(reduced ? 300 : 900, function () { document.body.classList.add("opened"); });
+    later(reduced ? 600 : 1600, function () { giftBtn.hidden = true; });
+    // after the pause, the Christmas music slowly fades in under the card
+    later(reduced ? 650 : 1300, function () {
+      if (state !== "idle" && !musicMuted) startMusic(reduced ? 1.4 : 3.2);
+    });
+    // once the card has settled and had a moment to be read, a tap
+    // anywhere can launch the meteor — and only from here, so the
+    // gift tap itself (or its trailing click) can never skip the card
+    later(reduced ? 700 : 1500, function () {
+      if (state !== "card") return;
+      document.body.classList.add("card-ready");
+    });
+  }
+
+  function launchMeteor() {
+    if (state !== "card") return;
+    if (!document.body.classList.contains("card-ready")) return;
+    state = "forming";
+    meteorAt = performance.now();
+    document.body.classList.remove("card-ready");
+
+    var T = reduced
+      ? { cardOut: 250, titled: 700, star: 1100, formed: 1400,
+          names: 1600, blessed: 2100, photo: 2800, closed: 3800 }
+      : { titled: 3400, star: 4200, formed: 4550,
+          names: 4800, blessed: 6000, photo: 7350, closed: 10750 };
+
+    if (reduced) {
+      later(T.cardOut, function () {
+        document.body.classList.add("card-gone");
+        later(350, function () { greetingCard.hidden = true; });
+      });
+    } else {
+      // the card shrinks into the meteor head and dives to the foot of
+      // the tree; from there the light trail spirals up (drawMeteor)
+      // while the particles gather in its wake
+      cardFlight = { start: performance.now(), dur: METEOR_DUR * 0.22 * 1000 };
+      greetingCard.style.transition = "none";
+    }
+    // title settles in as the spiral nears the top
+    later(T.titled, function () { document.body.classList.add("titled"); });
+    // the meteor lands and the treetop star ignites (canvas); music carries it
+    later(T.star, function () {
+      var g3 = treeGeom();
+      for (var i = 0; i < 28; i++) {
+        var a = rand(0, Math.PI * 2), v = rand(24, 120);
+        sparks.push({ x: g3.cx, y: g3.top - 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 34,
+                      life: 0, ttl: rand(0.7, 1.4), r: rand(0.8, 2.2), color: pick(GOLD) });
+      }
+    });
+    later(T.formed, function () { state = "formed"; });
+    // names letter by letter, then the blessing — no bells over the music
+    later(T.names, function () { document.body.classList.add("names"); });
+    later(T.blessed, function () { document.body.classList.add("blessed"); });
+    // last, the couple's photo slowly unfolds on the formed tree,
+    // riding one gentle turn of the light trail in
+    later(T.photo, function () {
+      if (state !== "formed") return;
+      document.body.classList.add("photo");
+      if (reduced) {
+        document.body.classList.add("photo-settled");
+      } else {
+        photoFlight = { start: performance.now(), dur: 2650, a0: Math.PI * 0.35 };
+        photoFrame.style.transition = "none";
+        var g2 = treeGeom();
+        var sx = g2.cx + Math.cos(photoFlight.a0) * g2.maxR * 0.92, sy = g2.bottom - 10;
+        for (var i = 0; i < 30; i++) {
+          var a = rand(0, Math.PI * 2), v = rand(26, 130);
+          sparks.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50,
+                        life: 0, ttl: rand(0.8, 1.5), r: rand(0.8, 2.2), color: pick(GOLD) });
+        }
+      }
+    });
+    // one gentle closing line settles in as the final beat
+    later(T.closed, function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { document.body.classList.add("closed"); });
+      });
+    });
+  }
+
+
+  giftBtn.addEventListener("click", openGift);
+  document.addEventListener("click", function (e) {
+    if (state !== "card") return;
+    if (e.target.closest && e.target.closest("#musicBtn")) return;
+    launchMeteor();
+  });
+  document.addEventListener("touchend", function (e) {
+    if (state !== "card") return;
+    if (!document.body.classList.contains("card-ready")) return;
+    if (e.target.closest && e.target.closest("#musicBtn")) return;
+    if (e.cancelable) e.preventDefault();
+    launchMeteor();
+  }, { passive: false });
+
+  // tapping the formed tree showers a little golden sparkle
+  document.addEventListener("pointerdown", function (e) {
+    if (state !== "formed") return;
+    if (e.target.closest && e.target.closest("#musicBtn")) return;
+    for (var i = 0; i < 26; i++) {
+      var a = rand(0, Math.PI * 2), v = rand(24, 130);
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 46,
+                    life: 0, ttl: rand(0.7, 1.4), r: rand(0.8, 2.3), color: pick(GOLD) });
+    }
+    safeBell(pick([1046.5, 1174.7, 1318.5, 1567.98, 1760]), 0.02);
+  });
+
+  function drawStar4(x, y, r, alpha, color) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---- the meteor: the greeting card streaks down, then spirals up the tree ---- */
+  function meteorPos(p, g) {
+    var a0 = Math.PI * 0.85;
+    var cardX = W / 2, cardY = H * 0.43;   // where the card was floating
+    if (p < 0.22) {
+      var q = easeInOut(p / 0.22), mq = 1 - q;
+      var sx = g.cx + Math.cos(a0) * g.maxR * 1.04, sy = g.bottom - 6;
+      var cxp = g.cx - g.maxR * 1.3, cyp = cardY + (g.bottom - cardY) * 0.25;
+      return {
+        x: mq * mq * cardX + 2 * mq * q * cxp + q * q * sx,
+        y: mq * mq * cardY + 2 * mq * q * cyp + q * q * sy,
+        depth: 0.6
+      };
+    }
+    var q2 = (p - 0.22) / 0.78;
+    var hFrac = easeInOut(q2);
+    var ang = a0 + q2 * Math.PI * 4.5;              // two and a quarter slow turns, bottom to top
+    var r = g.maxR * 1.04 * (1 - hFrac) + 4;
+    return {
+      x: g.cx + Math.cos(ang) * r,
+      y: (g.bottom - 6) + ((g.top - 16) - (g.bottom - 6)) * hFrac,
+      depth: Math.sin(ang)
+    };
+  }
+  function drawMeteor(g, sinceMeteor, pass) {
+    if (reduced) return;
+    var p = sinceMeteor / METEOR_DUR; // lands on the star, igniting it
+    if (p < 0 || p > 1.06) return;
+    var fade = clamp(p / 0.05, 0, 1) * clamp((1.06 - p) / 0.12, 0, 1);
+    var N = 30;
+    var prev = meteorPos(Math.min(1, p), g);
+    ctx.lineCap = "round";
+    for (var i = 1; i <= N; i++) {
+      var pp = p - i * 0.0034;
+      if (pp < 0) break;
+      var pos = meteorPos(Math.min(1, pp), g);
+      var dep = (pos.depth + prev.depth) / 2;
+      if ((pass === "back") === (dep < 0)) {
+        var front = (dep + 1) / 2;
+        ctx.globalAlpha = fade * (1 - i / N) * 0.55 * (0.35 + 0.65 * front);
+        ctx.strokeStyle = "#f5c96e";
+        ctx.lineWidth = 0.6 + 4.2 * (1 - i / N) * (0.6 + 0.4 * front);
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+      }
+      prev = pos;
+    }
+    var head = meteorPos(Math.min(1, p), g);
+    if ((pass === "back") === (head.depth < 0)) {
+      var da = 0.4 + 0.6 * ((head.depth + 1) / 2);
+      var gs = 54 * da + 18;
+      ctx.globalAlpha = fade * da;
+      ctx.drawImage(glowSprite, head.x - gs / 2, head.y - gs / 2, gs, gs);
+      drawStar4(head.x, head.y, 13 * da + 4, fade * da, "#fff3c4");
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(head.x, head.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      if (pass === "front" && p < 1 && Math.random() < 0.7) {
+        sparks.push({ x: head.x, y: head.y, vx: rand(-26, 26), vy: rand(-10, 42),
+                      life: 0, ttl: rand(0.5, 1.1), r: rand(0.7, 1.9), color: pick(GOLD) });
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    var t = now / 1000;
+    var g = treeGeom();
+    var sinceOpen = state === "idle" ? -1 : (now - openAt) / 1000;
+    var sinceMeteor = meteorAt ? (now - meteorAt) / 1000 : -999;
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* stars */
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph));
+      ctx.globalAlpha = a * 0.85;
+      ctx.fillStyle = "#dbe8ff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      if (s.r > 1.25 && a > 0.82) drawStar4(s.x, s.y, 6, (a - 0.82) * 2.4, "#eaf1ff");
+    }
+    ctx.globalAlpha = 1;
+
+    var groundY = g.bottom + g.h * 0.035;
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    /* light column while the gift opens */
+    if (state !== "idle" && sinceOpen < 2.8) {
+      var la = Math.sin(clamp(sinceOpen / 2.8, 0, 1) * Math.PI) * 0.30;
+      var beam = ctx.createLinearGradient(0, g.bottom, 0, g.top - 40);
+      beam.addColorStop(0, "rgba(255,217,122," + la + ")");
+      beam.addColorStop(1, "rgba(255,217,122,0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(g.cx - g.maxR * 0.30, g.bottom + 8);
+      ctx.lineTo(g.cx - 8, g.top - 34);
+      ctx.lineTo(g.cx + 8, g.top - 34);
+      ctx.lineTo(g.cx + g.maxR * 0.30, g.bottom + 8);
+      ctx.closePath(); ctx.fill();
+    }
+
+    /* golden pool of light under the tree */
+    var formedAmt = clamp((sinceMeteor - 0.4) / 3.6, 0, 1);
+    if (formedAmt > 0) {
+      var pool = ctx.createRadialGradient(g.cx, groundY, 4, g.cx, groundY, g.maxR * 0.85);
+      pool.addColorStop(0, "rgba(255,214,130," + (0.10 * formedAmt) + ")");
+      pool.addColorStop(0.55, "rgba(245,185,66," + (0.05 * formedAmt) + ")");
+      pool.addColorStop(1, "rgba(245,185,66,0)");
+      ctx.fillStyle = pool;
+      ctx.beginPath(); ctx.arc(g.cx, groundY, g.maxR * 0.85, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* warm haze behind the tree */
+    if (formedAmt > 0) {
+      var haze = ctx.createRadialGradient(g.cx, g.top + g.h * 0.52, 6, g.cx, g.top + g.h * 0.52, g.maxR * 1.35);
+      haze.addColorStop(0, "rgba(255,205,110," + (0.13 * formedAmt) + ")");
+      haze.addColorStop(0.6, "rgba(245,185,66," + (0.05 * formedAmt) + ")");
+      haze.addColorStop(1, "rgba(245,185,66,0)");
+      ctx.fillStyle = haze;
+      ctx.beginPath(); ctx.arc(g.cx, g.top + g.h * 0.52, g.maxR * 1.35, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* tree particles */
+    if (state !== "idle") {
+      if (!reduced) rotation += dt * (state === "formed" ? 0.16 : 0.22);
+      drawMeteor(g, sinceMeteor, "back");
+      for (var k = 0; k < tree.length; k++) {
+        var p = tree[k];
+        var local = clamp((sinceMeteor - FORM_DELAY - p.delay) / p.dur, 0, 1);
+        if (local <= 0) continue;
+        var e = easeInOut(local);
+        var ang = p.ang + rotation;
+        var depth = Math.sin(ang);                    // -1 back … 1 front
+        var tx = g.cx + Math.cos(ang) * p.rN * g.maxR;
+        var ty = g.top + p.yN * g.h;
+        var x, y;
+        if (local < 1) {
+          // erupt from the box, swirl, then settle into place
+          var swirlR = Math.sin(local * Math.PI) * (46 + p.burstD * 0.35);
+          var sa = p.burstA + local * 5.2 * p.swirl;
+          x = p.sx + (tx - p.sx) * e + Math.cos(sa) * swirlR * (1 - local * 0.55);
+          y = p.sy + (ty - p.sy) * easeOut(local) + Math.sin(sa) * swirlR * 0.42 - Math.sin(local * Math.PI) * 60;
+        } else { x = tx; y = ty; }
+        var tw = 0.76 + 0.24 * Math.sin(t * p.twSpeed + p.tw);
+        var depthA = 0.52 + 0.48 * ((depth + 1) / 2);
+        var alpha = clamp(local * 2.2, 0, 1) * p.bright * tw * (local < 1 ? 1 : depthA);
+        var r = p.size * (0.72 + 0.5 * ((depth + 1) / 2)) * (local < 1 ? 1.15 : 1);
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        if (p.color === "#ff7a68") {
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(x, y, r * 0.85, 0, Math.PI * 2); ctx.fill();
+        } else {
+          var gs = r * 5.0;
+          ctx.drawImage(glowSprite, x - gs / 2, y - gs / 2, gs, gs);
+        }
+        if (r > 2.2 && tw > 0.975) drawStar4(x, y, r * 2.7, clamp(alpha * 0.45, 0, 1), "#ffeec2");
+      }
+      ctx.globalAlpha = 1;
+      drawMeteor(g, sinceMeteor, "front");
+
+      /* ambient dust */
+      if (formedAmt > 0) {
+        for (var d2 = 0; d2 < dust.length; d2++) {
+          var du = dust[d2];
+          var dx = g.cx + (du.x - 0.5) * g.maxR * 3.1 + Math.sin(t * du.sp + du.ph) * 16;
+          var dy = g.top + du.y * g.h * 1.12 + Math.cos(t * du.sp * 0.8 + du.ph) * 12;
+          ctx.globalAlpha = formedAmt * (0.16 + 0.30 * (0.5 + 0.5 * Math.sin(t * 1.4 + du.ph)));
+          ctx.fillStyle = "#ffd97a";
+          ctx.beginPath(); ctx.arc(dx, dy, du.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      /* star on top — ignites last */
+      var starAmt = clamp((sinceMeteor - STAR_AT) / 0.9, 0, 1);
+      if (starAmt > 0) {
+        var sy2 = g.top - 16;
+        var pulse = 1 + 0.10 * Math.sin(t * 2.2);
+        var halo = ctx.createRadialGradient(g.cx, sy2, 2, g.cx, sy2, 86 * pulse);
+        halo.addColorStop(0, "rgba(255,240,200," + (0.75 * starAmt) + ")");
+        halo.addColorStop(0.35, "rgba(255,214,130," + (0.28 * starAmt) + ")");
+        halo.addColorStop(1, "rgba(255,214,130,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(g.cx, sy2, 86 * pulse, 0, Math.PI * 2); ctx.fill();
+        drawStar4(g.cx, sy2, 30 * pulse * easeOut(starAmt), starAmt, "#fff3c4");
+        drawStar4(g.cx, sy2, 15 * pulse * easeOut(starAmt), starAmt, "#ffffff");
+        ctx.globalAlpha = starAmt;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(g.cx, sy2, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* the greeting card shrinks along the meteor's dive, dissolving into its glow */
+    if (cardFlight) {
+      var cfp = (now - cardFlight.start) / cardFlight.dur;
+      if (cfp >= 1) {
+        cardFlight = null;
+        document.body.classList.add("card-gone");
+        greetingCard.hidden = true;
+        greetingCard.style.transform = "";
+        greetingCard.style.opacity = "";
+        greetingCard.style.filter = "";
+        greetingCard.style.transition = "";
+      } else {
+        var cpos = meteorPos(cfp * 0.22, g);
+        var cscale = 1 - Math.pow(cfp, 1.6) * 0.90;
+        var crot = -1.5 + cfp * 22;
+        greetingCard.style.transform =
+          "translate(-50%, -50%) translate(" + (cpos.x - W / 2).toFixed(1) + "px, " +
+          (cpos.y - H * 0.43).toFixed(1) + "px) scale(" + cscale.toFixed(3) +
+          ") rotate(" + crot.toFixed(2) + "deg)";
+        greetingCard.style.opacity = (cfp < 0.5 ? 1 : 1 - (cfp - 0.5) / 0.5).toFixed(3);
+        greetingCard.style.filter = cfp > 0.55 ? "blur(" + ((cfp - 0.55) * 9).toFixed(1) + "px) brightness(1.5)" : "";
+        for (var csi = 0; csi < 2; csi++) {
+          sparks.push({ x: cpos.x + rand(-16, 16) * cscale, y: cpos.y + rand(-16, 16) * cscale,
+                        vx: rand(-22, 22), vy: rand(-8, 36),
+                        life: 0, ttl: rand(0.5, 1.1), r: rand(0.7, 1.9), color: pick(GOLD) });
+        }
+      }
+    }
+
+    /* the photo card rides the light trail in, spiralling once around the tree */
+    if (photoFlight) {
+      var fp = (now - photoFlight.start) / photoFlight.dur;
+      if (fp >= 1) {
+        photoFlight = null;
+        photoFrame.style.transform = "";
+        photoFrame.style.opacity = "";
+        photoFrame.style.filter = "";
+        photoFrame.style.transition = "";
+        document.body.classList.add("photo-settled");
+      } else {
+        var fe = easeInOut(fp);
+        var fang = photoFlight.a0 + fe * Math.PI * 2;
+        var fradius = (1 - fe) * g.maxR * 0.92;
+        var fx = g.cx + Math.cos(fang) * fradius;
+        var fy = (g.bottom - 10) + (H * 0.475 - (g.bottom - 10)) * fe - Math.sin(fe * Math.PI) * 18;
+        var fdepth = Math.sin(fang);
+        var fscale = 0.34 + 0.66 * fe + fdepth * 0.05 * (1 - fe);
+        var frot = -16 + 14 * fe + Math.sin(fp * Math.PI * 3) * 4 * (1 - fp);
+        photoFrame.style.transform =
+          "translate(-50%, -50%) translate(" + (fx - W / 2).toFixed(1) + "px, " +
+          (fy - H * 0.475).toFixed(1) + "px) scale(" + fscale.toFixed(3) +
+          ") rotate(" + frot.toFixed(2) + "deg)";
+        photoFrame.style.opacity = (Math.min(1, fp / 0.30) * (fdepth < 0 ? 0.88 : 1)).toFixed(3);
+        var pblur = (1 - fe) * 7;
+        photoFrame.style.filter = (pblur > 0.15 ? "blur(" + pblur.toFixed(1) + "px) " : "") +
+          (fdepth < 0 ? "brightness(0.78)" : "");
+        for (var fsi = 0; fsi < 2; fsi++) {
+          sparks.push({ x: fx + rand(-14, 14), y: fy + rand(-14, 14),
+                        vx: rand(-20, 20), vy: rand(-6, 34),
+                        life: 0, ttl: rand(0.5, 1.1), r: rand(0.7, 1.9), color: pick(GOLD) });
+        }
+      }
+    }
+
+    /* tap sparkles */
+    for (var si = sparks.length - 1; si >= 0; si--) {
+      var sp = sparks[si];
+      sp.life += dt;
+      if (sp.life >= sp.ttl) { sparks.splice(si, 1); continue; }
+      sp.vy += 130 * dt; sp.vx *= (1 - 1.6 * dt);
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+      ctx.globalAlpha = 1 - sp.life / sp.ttl;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    /* snow — gentle before, fuller after opening */
+    var snowAmt = state === "idle" ? 0.38 : clamp(0.38 + sinceOpen / 2.4, 0, 1);
+    var snowCount = Math.floor(snow.length * snowAmt);
+    ctx.fillStyle = "#ffffff";
+    for (var fi = 0; fi < snowCount; fi++) {
+      var f = snow[fi];
+      f.y += f.vy * dt * (state === "idle" ? 0.7 : 1);
+      f.x += Math.sin(t * f.sp + f.ph) * f.sway * dt;
+      if (f.y > H + 6) { f.y = -6; f.x = rand(0, W); }
+      if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
+      ctx.globalAlpha = f.a * (0.45 + 0.55 * snowAmt);
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
